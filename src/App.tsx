@@ -1246,28 +1246,28 @@ export default function App() {
             </div>
 
             {/* KPI Summary Row (Yellow Read-Only Display Cards) */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="display-yellow rounded-xl px-4 py-3">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+              <div className="display-yellow rounded-xl px-3 sm:px-4 py-2.5 sm:py-3">
                 <div className="text-xs font-medium opacity-80">本趟總預算 (TWD)</div>
                 <div className="text-lg sm:text-2xl font-mono-num font-bold mt-1">
                   {formatTwd(kpis.totalBudget)}
                 </div>
-                <div className="text-[11px] opacity-75 mt-0.5">
+                <div className="text-[11px] opacity-75 mt-0.5 leading-snug">
                   共 {ledger.budgets.length} 項預算類別
                 </div>
               </div>
 
-              <div className="display-yellow rounded-xl px-4 py-3">
+              <div className="display-yellow rounded-xl px-3 sm:px-4 py-2.5 sm:py-3">
                 <div className="text-xs font-medium opacity-80">本趟實際總支出</div>
                 <div className="text-lg sm:text-2xl font-mono-num font-bold mt-1">
                   {formatTwd(kpis.totalActual)}
                 </div>
-                <div className="text-[11px] opacity-75 mt-0.5 font-mono-num truncate">
+                <div className="text-[11px] opacity-75 mt-0.5 font-mono-num leading-snug">
                   行前 {formatTwd(kpis.preTripTwd)} · 行程 {formatTwd(kpis.onTripTwd)}
                 </div>
               </div>
 
-              <div className="display-yellow rounded-xl px-4 py-3">
+              <div className="display-yellow rounded-xl px-3 sm:px-4 py-2.5 sm:py-3">
                 <div className="text-xs font-medium opacity-80">
                   {kpis.remaining >= 0 ? '預算剩餘額度' : '預算已超支'}
                 </div>
@@ -1280,7 +1280,7 @@ export default function App() {
                     ? formatTwd(kpis.remaining)
                     : `-${formatTwd(Math.abs(kpis.remaining))}`}
                 </div>
-                <div className="text-[11px] opacity-75 mt-0.5 font-mono-num">
+                <div className="text-[11px] opacity-75 mt-0.5 font-mono-num leading-snug">
                   執行率{' '}
                   {kpis.totalBudget > 0
                     ? `${Math.round((kpis.totalActual / kpis.totalBudget) * 100)}%`
@@ -1288,7 +1288,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="display-yellow rounded-xl px-4 py-3">
+              <div className="display-yellow rounded-xl px-3 sm:px-4 py-2.5 sm:py-3">
                 <div className="text-xs font-medium opacity-80">資金已準備總額</div>
                 <div
                   className={`text-lg sm:text-2xl font-mono-num font-bold mt-1 ${
@@ -1299,7 +1299,7 @@ export default function App() {
                 >
                   {formatTwd(kpis.totalPrepared)}
                 </div>
-                <div className="text-[11px] mt-0.5 font-mono-num truncate">
+                <div className="text-[11px] mt-0.5 font-mono-num leading-snug">
                   {kpis.totalBudget === 0 ? (
                     <span className="opacity-75">尚未設定預算</span>
                   ) : kpis.preparedDiff >= 0 ? (
