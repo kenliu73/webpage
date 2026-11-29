@@ -19,7 +19,6 @@ import {
 import type {
   AuthStatusPayload,
   BudgetItem,
-  CurrencyCode,
   ExpenseRecord,
   LedgerBackupFile,
   LedgerSettings,
@@ -28,7 +27,7 @@ import type {
   ScopeFilter,
   TravelLedger,
 } from './types';
-import { formatCurrencyAmount, formatTwd } from './constants/currencies';
+import { formatTwd } from './constants/currencies';
 import { authFetch, getSseAuthUrl, setStoredAuthToken } from './utils/authClient';
 import { buildBackupFile, downloadBackupFile } from './utils/ledgerBackup';
 import {
@@ -724,48 +723,38 @@ export default function App() {
     if (!ledger) {
       return {
         totalBudget: 0,
+        totalPrepared: 0,
+        preparedDiff: 0,
         totalActual: 0,
         remaining: 0,
         preTripTwd: 0,
         onTripTwd: 0,
-        foreignTotalTwd: 0,
-        foreignOriginals: '',
       };
     }
 
     const totalBudget = ledger.budgets.reduce((s, b) => s + (b.budgetTwd || 0), 0);
+    const totalPrepared = ledger.budgets.reduce(
+      (s, b) => s + Math.max(0, Math.round(Number(b.preparedTwd) || 0)),
+      0
+    );
     let totalActual = 0;
     let preTripTwd = 0;
     let onTripTwd = 0;
-    let foreignTotalTwd = 0;
-    const foreignByCurr = new Map<CurrencyCode, number>();
 
     for (const exp of ledger.expenses) {
       totalActual += exp.totalTwd;
       if (exp.phase === 'pre_trip') preTripTwd += exp.totalTwd;
       else onTripTwd += exp.totalTwd;
-
-      if (exp.currency !== 'TWD') {
-        foreignTotalTwd += exp.totalTwd;
-        foreignByCurr.set(
-          exp.currency,
-          (foreignByCurr.get(exp.currency) || 0) + exp.originalAmount
-        );
-      }
     }
-
-    const foreignOriginals = Array.from(foreignByCurr.entries())
-      .map(([c, amt]) => formatCurrencyAmount(amt, c))
-      .join(' · ');
 
     return {
       totalBudget,
+      totalPrepared,
+      preparedDiff: totalPrepared - totalBudget,
       totalActual,
       remaining: totalBudget - totalActual,
       preTripTwd,
       onTripTwd,
-      foreignTotalTwd,
-      foreignOriginals,
     };
   }, [ledger]);
 
@@ -1252,7 +1241,7 @@ export default function App() {
                 花費總覽（台幣 TWD）
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                以台幣為統一比較基準，掌握整趟總預算、實際支出、外幣消費總額、預算分類占比圓餅圖與預算執行曲線。
+                以台幣為統一比較基準，掌握整趟總預算、實際支出、資金已準備總額、預算分類占比圓餅圖與預算執行曲線。
               </p>
             </div>
 
@@ -1300,12 +1289,31 @@ export default function App() {
               </div>
 
               <div className="display-yellow rounded-xl px-4 py-3">
-                <div className="text-xs font-medium opacity-80">本趟外幣消費總額</div>
-                <div className="text-lg sm:text-2xl font-mono-num font-bold mt-1">
-                  {formatTwd(kpis.foreignTotalTwd)}
+                <div className="text-xs font-medium opacity-80">資金已準備總額</div>
+                <div
+                  className={`text-lg sm:text-2xl font-mono-num font-bold mt-1 ${
+                    kpis.totalBudget > 0 && kpis.preparedDiff >= 0
+                      ? 'text-emerald-800 dark:text-emerald-300'
+                      : ''
+                  }`}
+                >
+                  {formatTwd(kpis.totalPrepared)}
                 </div>
-                <div className="text-[11px] opacity-75 mt-0.5 font-mono-num truncate">
-                  {kpis.foreignOriginals || '尚無外幣消費'}
+                <div className="text-[11px] mt-0.5 font-mono-num truncate">
+                  {kpis.totalBudget === 0 ? (
+                    <span className="opacity-75">尚未設定預算</span>
+                  ) : kpis.preparedDiff >= 0 ? (
+                    <span className="font-semibold text-emerald-800 dark:text-emerald-300">
+                      {kpis.preparedDiff === 0
+                        ? '✓ 已足夠（符合總預算）'
+                        : `✓ 已足夠 (+${formatTwd(kpis.preparedDiff)})`}
+                    </span>
+                  ) : (
+                    <span className="font-semibold text-rose-700 dark:text-rose-300">
+                      尚缺 {formatTwd(Math.abs(kpis.preparedDiff))} (
+                      {Math.round((kpis.totalPrepared / kpis.totalBudget) * 100)}%)
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
